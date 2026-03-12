@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Header from '../../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+
+const memos = (await getCollection('memo')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Memo | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<style>
+			main {
+				width: 720px;
+				max-width: calc(100% - 2em);
+				margin: auto;
+				padding: 3em 1em;
+			}
+			ul {
+				list-style-type: none;
+				margin: 0;
+				padding: 0;
+				display: flex;
+				flex-direction: column;
+				gap: 2rem;
+			}
+			li {
+				border-bottom: 1px solid rgb(var(--gray-light));
+				padding-bottom: 2rem;
+			}
+			li:last-child {
+				border-bottom: none;
+			}
+			.memo-link {
+				text-decoration: none;
+				display: block;
+				transition: 0.2s ease;
+			}
+			.title {
+				margin: 0 0 0.5rem 0;
+				color: rgb(var(--black));
+				line-height: 1.2;
+				font-size: 1.5rem;
+			}
+			.date {
+				margin: 0 0 0.5rem 0;
+				color: rgb(var(--gray));
+				font-size: 0.9rem;
+			}
+			.description {
+				margin: 0;
+				color: rgb(var(--gray-dark));
+				line-height: 1.6;
+			}
+			.memo-link:hover .title {
+				color: rgb(var(--accent));
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<section>
+				<ul>
+					{
+						memos.map((memo) => (
+							<li>
+								<a href={`/memo/${memo.id}/`} class="memo-link">
+									<p class="date">
+										<FormattedDate date={memo.data.pubDate} />
+									</p>
+									<h4 class="title">{memo.data.title}</h4>
+									{memo.data.description && <p class="description">{memo.data.description}</p>}
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
