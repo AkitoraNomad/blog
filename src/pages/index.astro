@@ -1,20 +1,127 @@
 ---
+import { getCollection } from "astro:content";
 import BaseHead from "../components/BaseHead.astro";
 import Footer from "../components/Footer.astro";
+import FormattedDate from "../components/FormattedDate.astro";
 import Header from "../components/Header.astro";
 import { SITE_DESCRIPTION, SITE_TITLE } from "../consts";
+
+const recentPosts = (await getCollection("blog"))
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+	.slice(0, 5);
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style>
+			.intro {
+				margin-bottom: 3rem;
+			}
+			.intro h1 {
+				font-size: 1.75rem;
+				margin: 0 0 0.5rem 0;
+			}
+			.intro p {
+				margin: 0;
+				color: var(--text-muted);
+			}
+			.section-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				margin-bottom: 0.75rem;
+				padding-bottom: 0.5rem;
+				border-bottom: 1px solid var(--border-subtle);
+			}
+			.section-header h2 {
+				margin: 0;
+				padding: 0;
+				border: none;
+				font-size: 1rem;
+				font-weight: 600;
+				color: var(--text-muted);
+			}
+			.view-all {
+				font-size: 0.875rem;
+				color: var(--text-muted);
+				text-decoration: none;
+			}
+			.view-all:hover {
+				color: var(--accent);
+			}
+			.post-list {
+				list-style: none;
+				margin: 0;
+				padding: 0;
+			}
+			.post-item {
+				margin: 0;
+				border-bottom: 1px solid var(--border-subtle);
+			}
+			.post-item:last-child {
+				border-bottom: none;
+			}
+			.post-link {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				gap: 1rem;
+				padding: 0.85rem 0;
+				text-decoration: none;
+			}
+			.post-title {
+				color: var(--text-primary);
+				font-weight: 500;
+				transition: color 0.15s ease;
+			}
+			.post-date {
+				flex-shrink: 0;
+				font-family: var(--font-mono);
+				font-size: 0.84rem;
+				color: var(--text-muted);
+				font-variant-numeric: tabular-nums;
+			}
+			.post-link:hover .post-title {
+				color: var(--accent);
+			}
+			@media (max-width: 600px) {
+				.post-link {
+					flex-direction: column;
+					gap: 0.2rem;
+				}
+			}
+		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>🐯 Akitora 的博客</h1>
-			<p>只是一个后端打螺丝的</p>
+			<section class="intro">
+				<h1>🐯 Akitora 的博客</h1>
+				<p>只是一个后端打螺丝的</p>
+			</section>
+
+			<section>
+				<div class="section-header">
+					<h2>最近文章</h2>
+					<a class="view-all" href="/blog">全部文章 →</a>
+				</div>
+				<ul class="post-list">
+					{
+						recentPosts.map((post) => (
+							<li class="post-item">
+								<a href={`/blog/${post.id}/`} class="post-link">
+									<span class="post-title">{post.data.title}</span>
+									<span class="post-date">
+										<FormattedDate date={post.data.pubDate} />
+									</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</section>
 		</main>
 		<Footer />
 	</body>

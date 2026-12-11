@@ -8,7 +8,8 @@ import Header from "../components/Header.astro";
 
 type Props = CollectionEntry<"blog">["data"] & {
 	heroImageWidth?: string;
-	headings: { depth: number; slug: string; text: string }[];
+	ogType?: "article" | "website";
+	headings?: { depth: number; slug: string; text: string }[];
 };
 
 const {
@@ -18,7 +19,8 @@ const {
 	updatedDate,
 	heroImage,
 	heroImageWidth,
-	headings = [], // 提供默认值
+	ogType = "article",
+	headings = [],
 } = Astro.props;
 
 const toc = headings.filter((h) => h.depth > 1 && h.depth < 4);
@@ -26,139 +28,135 @@ const toc = headings.filter((h) => h.depth > 1 && h.depth < 4);
 
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead
+			title={title}
+			description={description ?? title}
+			image={heroImage}
+			type={ogType}
+			pubDate={pubDate}
+			updatedDate={updatedDate}
+		/>
 		<style>
 			main {
 				width: 100%;
 				max-width: 100%;
 				margin: 0;
-				box-sizing: border-box; /* 关键：防止 width: 100% + padding 导致溢出 */
+				padding: 2.5rem 1.25rem 4.5rem;
 			}
-			.hero-image {
-				width: 100%;
-				margin-bottom: 1em;
-				display: flex;
-				justify-content: center;
-			}
-			.hero-image img {
-				display: block;
-				margin: 0 auto;
-				max-width: 100%; /* 确保图片不会撑破容器 */
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
-				height: auto;
-			}
-			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
-				box-sizing: border-box;
-			}
-
 			.content-container {
 				display: flex;
 				justify-content: center;
 				align-items: flex-start;
 				width: 100%;
-				max-width: 1400px;
+				max-width: 1200px;
 				margin: 0 auto;
-				gap: 2rem;
+				gap: 3rem;
 			}
-
+			.prose {
+				width: 100%;
+				max-width: 720px;
+				min-width: 0;
+			}
+			.article-header {
+				margin-bottom: 2rem;
+				padding-bottom: 1.5rem;
+				border-bottom: 1px solid var(--border-subtle);
+			}
+			.meta {
+				font-size: 0.875rem;
+				color: var(--text-muted);
+				margin-bottom: 0.6rem;
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.75rem;
+				align-items: center;
+			}
+			.last-updated-on {
+				font-style: italic;
+			}
+			.article-header h1 {
+				margin: 0;
+				font-size: 1.9rem;
+				line-height: 1.3;
+				letter-spacing: -0.02em;
+			}
+			.hero-image {
+				width: 100%;
+				margin: 0 0 2rem 0;
+			}
+			.hero-image img {
+				display: block;
+				width: 100%;
+				height: auto;
+				border-radius: 10px;
+				border: 1px solid var(--border-subtle);
+			}
 			.toc-spacer {
-				width: 240px;
+				width: 210px;
 				flex-shrink: 0;
 				display: none;
 			}
-
 			.toc-container {
 				position: sticky;
-				top: 2rem;
-				width: 240px;
-				max-height: calc(100vh - 4rem);
+				top: 2.5rem;
+				width: 210px;
+				max-height: calc(100vh - 5rem);
 				overflow-y: auto;
-				padding: 1.5rem;
-				background-color: #fcfcfd;
-				border: 1px solid #eef0f2;
-				border-radius: 12px;
-				box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
-				font-size: 0.85rem;
+				font-size: 0.82rem;
 				display: none;
 				flex-shrink: 0;
 			}
-
-			@media (min-width: 1280px) {
-				/* 只有当存在 TOC 时才显示占位符和容器 */
-				.has-toc .toc-container,
-				.has-toc .toc-spacer {
-					display: block;
-				}
-				/* 只有当存在 TOC 时才移除 margin: auto */
-				.has-toc .prose {
-					margin: 0;
-				}
+			.toc-title {
+				font-size: 0.75rem;
+				font-weight: 600;
+				color: var(--text-muted);
+				margin-bottom: 0.75rem;
+				letter-spacing: 0.04em;
 			}
-
 			.toc-container ul {
 				list-style: none;
 				padding: 0;
 				margin: 0;
+				border-left: 1px solid var(--border);
 			}
-
 			.toc-container li {
-				margin-bottom: 0.75rem;
-				line-height: 1.4;
+				margin: 0;
+				line-height: 1.45;
 			}
-
 			.toc-container a {
 				text-decoration: none;
-				color: rgb(var(--gray));
-				transition: all 0.2s ease;
+				color: var(--text-muted);
 				display: block;
-				padding: 2px 0;
+				padding: 0.3rem 0 0.3rem 0.9rem;
 				border-left: 2px solid transparent;
-				margin-left: -2px;
+				margin-left: -1px;
+				transition: color 0.15s ease, border-color 0.15s ease;
 			}
-
-			.toc-container a:hover,
+			.toc-container a:hover {
+				color: var(--text-primary);
+			}
 			.toc-container a.active {
 				color: var(--accent);
-			}
-
-			.toc-container a.active {
-				font-weight: 600;
 				border-left-color: var(--accent);
-				padding-left: 8px;
+				font-weight: 600;
 			}
-
-			.toc-depth-3 {
-				padding-left: 1rem;
-				font-size: 0.8rem;
-				opacity: 0.8;
+			.toc-depth-3 a {
+				padding-left: 1.6rem;
+				font-size: 0.78rem;
 			}
-
-			/* 只有深层标题在激活时才显示全透明度 */
-			.toc-depth-3 a.active {
-				opacity: 1;
+			@media (min-width: 1240px) {
+				.has-toc .toc-container,
+				.has-toc .toc-spacer {
+					display: block;
+				}
 			}
-
-			.title {
-				margin-bottom: 2rem;
-				padding: 1rem 0;
-				text-align: center;
-				line-height: 1.2;
-			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
-			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
-			}
-			.last-updated-on {
-				font-style: italic;
+			@media (max-width: 720px) {
+				main {
+					padding: 1.75rem 1rem 3.5rem;
+				}
+				.article-header h1 {
+					font-size: 1.55rem;
+				}
 			}
 		</style>
 	</head>
@@ -167,55 +165,46 @@ const toc = headings.filter((h) => h.depth > 1 && h.depth < 4);
 		<Header />
 		<main>
 			<article>
-				<div
-					class="hero-image"
-					style={heroImageWidth &&
-						`width: 100%; max-width: ${heroImageWidth}; margin: 0 auto;`}
-				>
-					{
-						heroImage && (
-							<Image
-								width={1020}
-								height={510}
-								src={heroImage}
-								alt=""
-							/>
-						)
-					}
-				</div>
-				<div class={`content-container ${toc.length > 0 ? 'has-toc' : ''}`}>
+				<div class={`content-container ${toc.length > 0 ? "has-toc" : ""}`}>
 					{toc.length > 0 && <div class="toc-spacer" />}
 					<div class="prose">
-						<div class="title">
-							<div class="date">
+						<header class="article-header">
+							<div class="meta">
 								<FormattedDate date={pubDate} />
 								{
 									updatedDate && (
-										<div class="last-updated-on">
-											Last updated on{" "}
-											<FormattedDate date={updatedDate} />
-										</div>
+										<span class="last-updated-on">
+											更新于 <FormattedDate date={updatedDate} />
+										</span>
 									)
 								}
 							</div>
 							<h1>{title}</h1>
-							<hr />
-						</div>
+						</header>
+						{
+							heroImage && (
+								<div
+									class="hero-image"
+									style={heroImageWidth ? `max-width: ${heroImageWidth};` : undefined}
+								>
+									<Image
+										width={1020}
+										height={510}
+										src={heroImage}
+										alt={title}
+									/>
+								</div>
+							)
+						}
 						<slot />
 					</div>
 					{
 						toc.length > 0 && (
-							<aside class="toc-container">
-								<div
-									style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: #94a3b8; margin-bottom: 1rem; font-weight: 700; border-bottom: 1px solid #f1f5f9; padding-bottom: 0.5rem;"
-								>
-									本文目录
-								</div>
+							<aside class="toc-container" aria-label="文章目录">
+								<div class="toc-title">目录</div>
 								<ul>
 									{toc.map((heading) => (
-										<li
-											class={`toc-depth-${heading.depth}`}
-										>
+										<li class={`toc-depth-${heading.depth}`}>
 											<a href={`#${heading.slug}`}>
 												{heading.text}
 											</a>
@@ -231,49 +220,37 @@ const toc = headings.filter((h) => h.depth > 1 && h.depth < 4);
 		<Footer />
 
 		<script>
-			// 目录同步滚动逻辑 (Scroll Spy)
 			const observeHeadings = () => {
-				const observerOptions = {
-					root: null,
-					rootMargin: "-20% 0% -70% 0%", // 触发区域：视口顶部 20% - 30% 之间
-					threshold: 0,
-				};
+				const headings = document.querySelectorAll(".prose h2, .prose h3");
+				if (!headings.length) return;
 
-				const observer = new IntersectionObserver((entries) => {
-					entries.forEach((entry) => {
-						if (entry.isIntersecting) {
-							const id = entry.target.getAttribute("id");
-							if (!id) return;
-
-							// 清除所有激活状态
-							document
-								.querySelectorAll(".toc-container a")
-								.forEach((link) => {
-									link.classList.remove("active");
-								});
-
-							// 激活当前对应的目录项
-							const activeLink = document.querySelector(
-								`.toc-container a[href="#${id}"]`
-							);
-							if (activeLink) {
-								activeLink.classList.add("active");
+				const observer = new IntersectionObserver(
+					(entries) => {
+						entries.forEach((entry) => {
+							if (entry.isIntersecting) {
+								const id = entry.target.getAttribute("id");
+								if (!id) return;
+								document
+									.querySelectorAll(".toc-container a")
+									.forEach((link) => link.classList.remove("active"));
+								const activeLink = document.querySelector(
+									`.toc-container a[href="#${id}"]`
+								);
+								if (activeLink) activeLink.classList.add("active");
 							}
-						}
-					});
-				}, observerOptions);
-
-				// 监听文章中的所有 H2 和 H3
-				const headings = document.querySelectorAll(
-					".prose h2, .prose h3"
+						});
+					},
+					{
+						root: null,
+						rootMargin: "-15% 0% -75% 0%",
+						threshold: 0,
+					}
 				);
+
 				headings.forEach((heading) => observer.observe(heading));
 			};
 
-			// 初始化执行
 			observeHeadings();
-
-			// 如果使用了 View Transitions，需要重新挂载
 			document.addEventListener("astro:page-load", observeHeadings);
 		</script>
 	</body>

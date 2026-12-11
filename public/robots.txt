@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://akitora.me/sitemap-index.xml

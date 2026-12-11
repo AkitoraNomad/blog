@@ -4,7 +4,6 @@ import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
 const memos = (await getCollection('memo')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
@@ -12,77 +11,99 @@ const memos = (await getCollection('memo')).sort(
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
-		<BaseHead title={`Memo | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<BaseHead
+			title="Memo"
+			description="Akitora 的技术备忘录与随手记录。"
+		/>
 		<style>
-			main {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 3em 1em;
+			.page-title {
+				font-size: 1.6rem;
+				margin: 0 0 2rem 0;
+				padding-bottom: 0.75rem;
+				border-bottom: 1px solid var(--border-subtle);
 			}
-			ul {
-				list-style-type: none;
+			.memo-list {
+				list-style: none;
 				margin: 0;
 				padding: 0;
 				display: flex;
 				flex-direction: column;
-				gap: 2rem;
 			}
-			li {
-				border-bottom: 1px solid rgb(var(--gray-light));
-				padding-bottom: 2rem;
+			.memo-item {
+				margin: 0;
+				border-bottom: 1px solid var(--border-subtle);
 			}
-			li:last-child {
+			.memo-item:last-child {
 				border-bottom: none;
 			}
 			.memo-link {
-				text-decoration: none;
 				display: block;
-				transition: 0.2s ease;
+				padding: 1.25rem 0;
+				text-decoration: none;
 			}
-			.title {
-				margin: 0 0 0.5rem 0;
-				color: rgb(var(--black));
-				line-height: 1.2;
-				font-size: 1.5rem;
+			.memo-header {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				gap: 1rem;
 			}
-			.date {
-				margin: 0 0 0.5rem 0;
-				color: rgb(var(--gray));
-				font-size: 0.9rem;
-			}
-			.description {
+			.memo-title {
 				margin: 0;
-				color: rgb(var(--gray-dark));
+				font-size: 1.125rem;
+				font-weight: 600;
+				color: var(--text-primary);
+				line-height: 1.4;
+				transition: color 0.15s ease;
+			}
+			.memo-date {
+				flex-shrink: 0;
+				font-family: var(--font-mono);
+				font-size: 0.84rem;
+				color: var(--text-muted);
+				font-variant-numeric: tabular-nums;
+			}
+			.memo-desc {
+				margin: 0.4rem 0 0 0;
+				font-size: 0.92rem;
+				color: var(--text-muted);
 				line-height: 1.6;
 			}
-			.memo-link:hover .title {
-				color: rgb(var(--accent));
+			.memo-link:hover .memo-title {
+				color: var(--accent);
+			}
+			@media (max-width: 600px) {
+				.memo-header {
+					flex-direction: column;
+					gap: 0.25rem;
+				}
 			}
 		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<section>
-				<ul>
-					{
-						memos.map((memo) => (
-							<li>
-								<a href={`/memo/${memo.id}/`} class="memo-link">
-									<p class="date">
+			<h1 class="page-title">Memo</h1>
+			<ul class="memo-list">
+				{
+					memos.map((memo) => (
+						<li class="memo-item">
+							<a href={`/memo/${memo.id}/`} class="memo-link">
+								<div class="memo-header">
+									<h2 class="memo-title">{memo.data.title}</h2>
+									<span class="memo-date">
 										<FormattedDate date={memo.data.pubDate} />
-									</p>
-									<h4 class="title">{memo.data.title}</h4>
-									{memo.data.description && <p class="description">{memo.data.description}</p>}
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</section>
+									</span>
+								</div>
+								{memo.data.description && memo.data.description !== memo.data.title && (
+									<p class="memo-desc">{memo.data.description}</p>
+								)}
+							</a>
+						</li>
+					))
+				}
+			</ul>
 		</main>
 		<Footer />
 	</body>
